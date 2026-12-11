@@ -1,0 +1,96 @@
+@startuml
+!pragma layout smetana
+skinparam classAttributeIconSize 0
+skinparam defaultFontName "Microsoft JhengHei"
+skinparam defaultFontSize 15
+skinparam shadowing false
+skinparam classBorderColor #555555
+skinparam backgroundColor #FFFFFF
+skinparam noteBackgroundColor #FFFBEA
+skinparam noteBorderColor #B39B4D
+hide circle
+hide empty members
+title 器材借用系統 類別圖（plan v1.1）
+
+legend top right
+  <back:#DFF3E3>　v1.1 新增　</back>  其他類別 v1.0 已完成
+endlegend
+
+abstract class Equipment <<abstract>> {
+  - id : String
+  - name : String
+  - borrowed : boolean
+  + isAvailable() : boolean
+  + markBorrowed() : void
+  + markReturned() : void
+  + {abstract} getTypeName() : String
+  + {abstract} getLoanDays() : int
+  + {abstract} getLateFeePerDay() : int
+  + calculateLateFee(daysLate : int) : int
+  + getLabel() : String
+}
+class Laptop {
+  借期 7 天、每天 50 元
+}
+class Camera {
+  借期 3 天、每天 100 元
+}
+class Projector #DFF3E3 {
+  借期 1 天、每天 200 元
+}
+
+interface Borrower <<interface>> {
+  + getId() : String
+  + getName() : String
+  + getTypeName() : String
+  + getMaxItems() : int
+}
+class Student {
+  上限 2 件
+}
+class Staff {
+  上限 5 件
+}
+
+class Loan {
+  - borrowDay : int
+  - dueDay : int
+  + daysLateOn(returnDay : int) : int
+}
+
+class LoanSystem {
+  - inventory : ArrayList<Equipment>
+  - activeLoans : ArrayList<Loan>
+  + addEquipment(e : Equipment) : void
+  + borrow(b : Borrower, id : String, day : int) : LoanResult
+  + returnEquipment(id : String, day : int) : LoanResult
+  + loanLines() : ArrayList<String>
+  + loanLines(b : Borrower) : ArrayList<String>
+  + printLoans() : void
+  + printLoans(b : Borrower) : void
+}
+
+class LoanResult {
+  - success : boolean
+  - message : String
+  - fee : int
+}
+
+Equipment <|-- Laptop
+Equipment <|-- Camera
+Equipment <|-- Projector
+Borrower <|.. Student
+Borrower <|.. Staff
+LoanSystem o--> "0..*" Equipment : inventory
+LoanSystem o--> "0..*" Loan : activeLoans
+Loan --> "1" Equipment
+Loan --> "1" Borrower
+LoanSystem ..> LoanResult : 回傳
+
+note bottom of LoanSystem
+  只認得 Equipment 與 Borrower，
+  新增器材種類（v1.1 的 Projector）
+  不必修改這個類別。
+  loanLines／printLoans 各有兩個版本：過載。
+end note
+@enduml
