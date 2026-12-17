@@ -1,0 +1,99 @@
+@startuml
+!pragma layout smetana
+skinparam classAttributeIconSize 0
+skinparam defaultFontName "Microsoft JhengHei"
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam classBorderColor #555555
+skinparam backgroundColor #FFFFFF
+skinparam noteBackgroundColor #FFFBEA
+skinparam noteBorderColor #B39B4D
+hide circle
+hide empty members
+title 包裹物流與運費管理系統 類別圖
+
+interface Weighable <<interface>> {
+    + getWeight() : double
+    + isOverweight() : boolean
+}
+
+abstract class Parcel <<abstract>> {
+    + {static} MAX_WEIGHT_KG : double = 30.0
+    - parcelId : String
+    - recipient : String
+    - weightKg : double
+    - delivered : boolean
+    + getParcelId() : String
+    + getRecipient() : String
+    + getWeight() : double
+    + isOverweight() : boolean
+    + isDelivered() : boolean
+    + markDelivered() : void
+    + getStatusText() : String
+    + {abstract} getParcelType() : String
+    + {abstract} calculateShippingFee() : double
+    + getSummary() : String
+}
+
+class NormalParcel {
+    - distanceKm : int
+    + getDistanceKm() : int
+    + getParcelType() : String
+    + calculateShippingFee() : double
+}
+
+class ExpressParcel {
+    - sameDay : boolean
+    + isSameDay() : boolean
+    + getParcelType() : String
+    + calculateShippingFee() : double
+}
+
+class OperationResult {
+    - success : boolean
+    - message : String
+    - parcel : Parcel
+    + isSuccess() : boolean
+    + getMessage() : String
+    + getParcel() : Parcel
+}
+
+class ParcelSystem {
+    - parcels : ArrayList<Parcel>
+    + registerParcel(parcel : Parcel) : OperationResult
+    + findParcel(parcelId : String) : Parcel
+    + findParcel(recipientKeyword : String, byRecipient : boolean) : ArrayList<Parcel>
+    + deliverParcel(parcelId : String) : OperationResult
+    + getAllParcels() : ArrayList<Parcel>
+    + calculateTotalRevenue() : double
+    + countDelivered() : int
+}
+
+class DemoScenario {
+    + {static} loadSampleData(system : ParcelSystem) : void
+    + {static} main(args : String[]) : void
+}
+
+class AcceptanceCheck {
+    - {static} passedCount : int
+    - {static} totalCount : int
+    + {static} main(args : String[]) : void
+    - {static} check(label : String, condition : boolean) : void
+}
+
+Weighable <|.. Parcel
+Parcel <|-- NormalParcel
+Parcel <|-- ExpressParcel
+ParcelSystem "1" o-- "0..*" Parcel : parcels
+ParcelSystem ..> OperationResult : 回傳
+OperationResult --> "0..1" Parcel
+DemoScenario ..> ParcelSystem
+AcceptanceCheck ..> ParcelSystem
+AcceptanceCheck ..> DemoScenario
+
+note bottom of ParcelSystem
+  只認得 Parcel 抽象類別，
+  新增包裹種類時不必修改這個類別。
+  findParcel 有兩個版本：方法過載。
+end note
+@enduml
